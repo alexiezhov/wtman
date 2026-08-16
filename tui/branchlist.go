@@ -47,6 +47,17 @@ func (m BranchListModel) SetBranches(branches []core.FeatureBranch) BranchListMo
 	return m
 }
 
+// SelectName targets a branch by name. If it is already in the list the cursor
+// moves there immediately; otherwise the name is remembered so the next
+// SetBranches (e.g. the refresh after a create) lands the cursor on it.
+func (m BranchListModel) SelectName(name string) BranchListModel {
+	m.selectedName = name
+	if idx := indexOfBranchName(m.branches, name); idx >= 0 {
+		m.cursor = idx
+	}
+	return m
+}
+
 func (m BranchListModel) SetSize(w, h int) BranchListModel {
 	m.width = w
 	m.height = h

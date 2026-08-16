@@ -230,6 +230,7 @@ Branch names containing `/` (e.g. `a/feat/add-field`) are encoded on disk by rep
 - List auto-refreshes when watcher detects changes in target dir
 - Repo select non-master marker: red `!` before repo names whose source repo is not on master/main, shown in the repo selection list (Mode 2) so the user knows which repos will branch from a non-master base
 - Selection stability: on refresh, the currently selected branch is preserved by name
+- After a successful `/new`, the cursor moves to the newly created branch instead of staying on the previously selected row
 - **Error display**: errors from any operation appear between the repo list and the status bar, styled in error color, auto-dismissed after 5 seconds. All errors are surfaced -- no swallowed errors.
 
 ### Mode 1: With command bar open (after pressing `/`)

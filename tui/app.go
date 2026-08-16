@@ -480,6 +480,8 @@ func (m AppModel) runCreate() (tea.Model, tea.Cmd) {
 	branch := m.pendingBranch
 	base := m.pendingBase
 	cfg := m.cfg
+	// Park the cursor on the new branch so the post-create refresh selects it.
+	m.branchList = m.branchList.SelectName(branch)
 	return m, tea.Batch(
 		m.spinner.Tick,
 		func() tea.Msg {

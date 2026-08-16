@@ -54,6 +54,41 @@ func TestBranchList_selectionStabilityByName(t *testing.T) {
 	}
 }
 
+func TestBranchList_selectNamePendingUntilRefresh(t *testing.T) {
+	m := NewBranchList()
+	m = m.SetBranches([]core.FeatureBranch{fb("a", 1), fb("b", 5), fb("c", 10)})
+	// Target a branch that does not exist yet (still being created).
+	m = m.SelectName("fresh")
+	// The refresh that brings it in lands the cursor on it.
+	m = m.SetBranches([]core.FeatureBranch{fb("a", 1), fb("b", 5), fb("c", 10), fb("fresh", 12)})
+	sel, _ := m.SelectedBranch()
+	if sel.Name != "fresh" {
+		t.Errorf("after create refresh selected = %q, want fresh", sel.Name)
+	}
+}
+
+func TestBranchList_selectNameMovesCursorImmediately(t *testing.T) {
+	m := NewBranchList()
+	m = m.SetBranches([]core.FeatureBranch{fb("a", 1), fb("b", 5), fb("c", 10)})
+	m = m.SelectName("a") // oldest, so last under SortByDate
+	sel, _ := m.SelectedBranch()
+	if sel.Name != "a" {
+		t.Errorf("selected = %q, want a", sel.Name)
+	}
+}
+
+func TestBranchList_selectNameRecoversWhenBranchNeverAppears(t *testing.T) {
+	m := NewBranchList()
+	m = m.SetBranches([]core.FeatureBranch{fb("a", 1), fb("b", 5)})
+	m = m.SelectName("failed-create")
+	// Create failed, so the name never shows up; selection falls back to a real branch.
+	m = m.SetBranches([]core.FeatureBranch{fb("a", 1), fb("b", 5)})
+	sel, ok := m.SelectedBranch()
+	if !ok || sel.Name != m.selectedName {
+		t.Errorf("selected = %q, selectedName = %q; want them to agree on a real branch", sel.Name, m.selectedName)
+	}
+}
+
 func TestBranchList_setSortModePreservesSelection(t *testing.T) {
 	m := NewBranchList()
 	m = m.SetBranches([]core.FeatureBranch{fb("a", 1), fb("b", 5), fb("c", 10)})
