@@ -59,13 +59,18 @@ homebrew_casks:
     homepage: "https://github.com/alexiezhov/wtman"
     description: "Multi-repo git worktree manager with an interactive TUI and CLI"
     # Strip the macOS quarantine attribute so the unsigned binary runs without
-    # the "wtman is damaged and can't be opened" Gatekeeper warning.
-    hooks:
-      post:
-        install: |
-          if OS.mac?
-            system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{staged_path}/wtman"]
-          end
+    # the "wtman is damaged and can't be opened" Gatekeeper warning. This goes in
+    # custom_block rather than hooks.post.install because GoReleaser wraps hooks in
+    # the `postflight` stanza, which Homebrew deprecated in favour of
+    # `postflight_steps`. `chdir` resolves to the staged path, so no interpolation
+    # is needed — a literal "#{...}" or "{{...}}" would not survive GoReleaser's
+    # final template pass over the generated cask.
+    custom_block: |
+      postflight_steps do
+        on_macos do
+          run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "wtman"], chdir: "."
+        end
+      end
 
 release:
   github:
